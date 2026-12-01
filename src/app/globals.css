@@ -200,3 +200,14 @@ body { font-family: "Roboto Flex", system-ui, sans-serif; }
 .flowing-marquee * {
   box-sizing: border-box;
 }
+
+.bento-section {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.diagnosis-dock .card-responsive {
+  margin-left: auto !important;
+  margin-right: 2 !important;
+}
+

@@ -38,6 +38,7 @@ useEffect(() => {
 
   ws.onopen = () => {
     console.log("✅ FFT WS connected");
+    ws.send(JSON.stringify({ signal: "i" })); // 🔒 force CURRENT FFT
   };
 
   ws.onmessage = (ev) => {
@@ -109,9 +110,64 @@ const plot = useMemo(() => {
 
   const x = dataForPlot.map(p => (unit === "HZ" ? p.freq : p.freq * 60));
   const y = dataForPlot.map(p => p.value);
+    // 🔥 realtime dominant peak amplitude
+  const peakAmp = y.length > 0 ? Math.max(...y) : 0;
+
+  // reference levels
+  const halfPeak = peakAmp * 0.66;
+  const thirdPeak = peakAmp * 0.33;
 
   // 2) build harmonic + sideband marker lines
   const shapes: any[] = [];
+if (peakAmp > 0) {
+  // 1× peak line
+  shapes.push({
+    type: "line",
+    x0: 0,
+    x1: 1,
+    y0: peakAmp,
+    y1: peakAmp,
+    xref: "paper",
+    yref: "y",
+    line: {
+      color: "rgba(255, 255, 255, 0.5)",
+      width: 1.5,
+      dash: "dot"
+    }
+  });
+
+  // 0.5× peak line
+  shapes.push({
+    type: "line",
+    x0: 0,
+    x1: 1,
+    y0: halfPeak,
+    y1: halfPeak,
+    xref: "paper",
+    yref: "y",
+    line: {
+      color: "rgba(255, 255, 255, 0.5)",
+      width: 1.5,
+      dash: "dot"
+    }
+  });
+
+  // 0.33× peak line
+  shapes.push({
+    type: "line",
+    x0: 0,
+    x1: 1,
+    y0: thirdPeak,
+    y1: thirdPeak,
+    xref: "paper",
+    yref: "y",
+    line: {
+      color: "rgba(255, 255, 255, 0.5)",
+      width: 1.5,
+      dash: "dot"
+    }
+  });
+}
 
   if (harmonicsOn && harmonicFreq > 0 && harmonicCount > 0) {
     const baseHz = unit === "CPM" ? harmonicFreq / 60 : harmonicFreq;
@@ -197,7 +253,7 @@ const plot = useMemo(() => {
       }
     ],
     layout: {
-      title: "FFT",
+      title: "Current FFT",
       margin: { l: 60, r: 30, t: 40, b: 80 },
       xaxis: {
         title: {
@@ -210,15 +266,15 @@ const plot = useMemo(() => {
           bgcolor: "rgba(255,255,255,0.2)"
         },
         color: "#b4b4b4",
-        gridcolor: "rgba(143,255,112,0.15)",
-        zerolinecolor: "rgba(143,255,112,0.18)"
+        gridcolor: "rgba(185, 185, 185, 0.16)",
+        // zerolinecolor: "rgba(185, 185, 185, 0.8)"
       },
       yaxis: {
         title: { text: "Amplitude", font: { color: "#b4b4b4" } },
         automargin: true,
         color: "#b4b4b4",
-        gridcolor: "rgba(143,255,112,0.12)",
-        zerolinecolor: "rgba(143,255,112,0.18)"
+        gridcolor: "rgba(185, 185, 185, 0.16)",
+        // zerolinecolor: "rgba(185, 185, 185, 0.8)"
       },
       paper_bgcolor: "transparent",
       plot_bgcolor: "transparent",
@@ -289,7 +345,7 @@ const plot = useMemo(() => {
           <div style={{ color: "rgba(190,210,240,0.7)", fontSize: 13 }}>Frequency-domain computed for selected timestamp</div>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <div>{loading ? "Loading..." : (fftData ? "Ready" : "No data")}</div>
+          
 <ShimmerButton
   onClick={() =>
     setTrigger({
@@ -680,7 +736,7 @@ WebkitBackdropFilter: "blur(10px)",
       </div>
 
       <div style={plotWrapStyle}>
-        <div style={watermarkStyle}>VIB • realtime</div>
+        <div style={watermarkStyle}>CUR • realtime</div>
 
         <div style={{ height: "100%" }}>
           {plot ? (
@@ -693,7 +749,7 @@ WebkitBackdropFilter: "blur(10px)",
               onUpdate={(_, graphDiv) => { graphDivRef.current = graphDiv; }}
             />
           ) : (
-            <div style={{ padding: 28, color: "rgba(190,210,240,0.7)" }}>No FFT yet — select a timestamp in Parameter Trend.</div>
+            <div style={{ padding: 28, color: "rgba(190,210,240,0.7)" }}>No FFT yet</div>
           )}
         </div>
       </div>

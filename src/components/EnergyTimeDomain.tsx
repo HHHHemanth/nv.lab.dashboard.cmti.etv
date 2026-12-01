@@ -18,7 +18,7 @@ type Sample = {
   i: number;   // current (A)
 };
 
-export default function EnergyTimeDomainGraph() {
+export default function EnergyTimeDomainGraph2() {
   const [dataRows, setDataRows] = useState<Sample[]>([]);
   const [plotting, setPlotting] = useState(false);
   const [rate, setRate] = useState<number>(50); // 🔹 DEFAULT RATE
@@ -61,7 +61,8 @@ export default function EnergyTimeDomainGraph() {
 
     ws.onopen = () => {
       // 🔹 send selected rate to backend
-      ws.send(JSON.stringify({ rate }));
+      ws.send(JSON.stringify({ rate, signal: "i" }));
+
     };
 
     ws.onmessage = (event) => {
@@ -74,8 +75,9 @@ export default function EnergyTimeDomainGraph() {
         const newRows = [...prev];
 
         for (const s of samples) {
-          const t_us = s.t_us;
-          const i = s.i;
+            const t_us = s.t_us;
+            const i = s.value;   // 🔹 backend already filtered to current
+
 
           if (espT0Ref.current === null) {
             espT0Ref.current = t_us;
@@ -131,16 +133,24 @@ export default function EnergyTimeDomainGraph() {
         title: "Current vs Time (ESP32)",
         margin: { l: 60, r: 30, t: 40, b: 80 },
         xaxis: {
-          title: "Time",
+          title: {
+            text: "Time Stamp",
+            font: { color: "#a2a2a2", size: 13 }
+          },
           type: "date",
           tickformat: "%Y-%m-%d %H:%M:%S.%L",
           hoverformat: "%Y-%m-%d %H:%M:%S.%L",
           tickangle: -45,
+          tickfont: { color: "#a2a2a2" },
           rangeslider: { visible: true, thickness: 0.08 },
           gridcolor: "rgba(185, 185, 185, 0.16)"
         },
         yaxis: {
-          title: "Current (A)",
+          title: {
+            text: "Current (A)",
+            font: { color: "#a2a2a2", size: 13 }
+          },
+          tickfont: { color: "#a2a2a2" },
           gridcolor: "rgba(185, 185, 185, 0.16)"
         },
         paper_bgcolor: "transparent",

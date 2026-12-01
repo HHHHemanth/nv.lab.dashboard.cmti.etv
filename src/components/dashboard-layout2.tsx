@@ -201,7 +201,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     )
   }
 
-  const contentMarginLeft = sidebarOpen ? "md:ml-64" : "md:ml-20"
+  // const contentMarginLeft = sidebarOpen ? "md:ml-64" : "md:ml-20"
 
   return (
     <div className="min-h-screen bg-background">
@@ -236,7 +236,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Main content */}
-      <main className={`pt-20 pb-8 px-4 md:px-8 transition-all duration-300 ${contentMarginLeft}`} role="main">
+      <main className="pt-20 pb-8 px-4 md:px-8 transition-all duration-300" role="main">
         {children}
       </main>
 

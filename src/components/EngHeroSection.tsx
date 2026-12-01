@@ -3,7 +3,6 @@
 
 import { motion } from "framer-motion";
 import {GridScan} from './GridScan';
-import TrueFocus from "./TrueFocus";
 import FuzzyText from './FuzzyText';
 import { PlugZap, ChartArea, ToolCase } from "lucide-react";
 
